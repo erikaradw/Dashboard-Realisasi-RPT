@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Realisasi RPT 2026 &amp; 2027 — Itjen KESDM</title>
+  <link href="assets/vendor/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/css/style.css" rel="stylesheet">
+</head>
+
+<body>
+  <div id="app">
+    <aside id="sb" aria-label="Navigasi utama">
+      <div class="brand">
+        <div class="logo"><img src="assets/images/logo-esdm.jpg" alt="Logo Kementerian ESDM"></div>
+        <div class="brand-txt">
+          <b>Realisasi RPT</b>
+          <span id="brandYr">Itjen KESDM · 2026 / 2027</span>
+        </div>
+        <button class="sb-close" id="sbClose" type="button" title="Tutup sidebar" aria-label="Tutup sidebar">
+          <i class="bi bi-layout-sidebar"></i>
+        </button>
+      </div>
+      <div class="nav-l">Menu Navigasi</div>
+      <nav id="nav"></nav>
+      <div class="sb-foot">
+        <div class="rule">
+          <i class="bi bi-patch-check-fill"></i>
+          <div><b>Aturan Realisasi</b>Kegiatan terealisasi bila <u>No. SP</u> sudah terbit.</div>
+        </div>
+        <div id="simTag"></div>
+      </div>
+    </aside>
+    <div id="scrim" aria-hidden="true"></div>
+    <div id="main">
+      <header id="top">
+        <div class="top-left">
+          <button class="icon-btn" id="tg" type="button" title="Buka / tutup sidebar"
+            aria-label="Buka atau tutup sidebar" aria-expanded="true">
+            <i class="bi bi-layout-sidebar"></i>
+          </button>
+          <div class="ttl">
+            <h1 id="pt"></h1>
+            <p id="ps"></p>
+          </div>
+        </div>
+        <div class="top-right">
+          <div class="yr-switch" role="group" aria-label="Pilih Tahun RPT">
+            <button type="button" class="yr-btn" data-yr="2026">2026</button>
+            <button type="button" class="yr-btn" data-yr="2027">2027</button>
+          </div>
+          <label class="fld" for="cut">
+            <i class="bi bi-calendar3"></i>
+            <span>Posisi s.d.</span>
+            <select id="cut"></select>
+          </label>
+          <button type="button" class="btn pri" id="dlTop"><i class="bi bi-download"></i><span>Unduh Excel</span></button>
+        </div>
+      </header>
+      <div class="shell-body">
+        <div id="chips"></div>
+        <div id="banner"></div>
+        <main id="view"></main>
+      </div>
+    </div>
+  </div>
+  <dialog id="dlg"></dialog>
+  <script src="assets/vendor/chart.umd.js"></script>
+  <script src="assets/vendor/xlsx.full.min.js"></script>
+  <script src="assets/vendor/exceljs.min.js"></script>
+  <script src="data/rpt-2026-data.js"></script>
+  <script src="data/rpt-data.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/excel.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+
+</html>
