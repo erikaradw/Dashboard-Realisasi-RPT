@@ -9,7 +9,127 @@
   <link href="assets/css/style.css" rel="stylesheet">
 </head>
 
-<body>
+<body class="locked">
+  <!-- Halaman Masuk (SIPANTAU RPT) -->
+  <section id="loginScreen" class="login-screen" aria-label="Halaman Masuk SIPANTAU RPT">
+    <div class="login-glow login-glow-1" aria-hidden="true"></div>
+    <div class="login-glow login-glow-2" aria-hidden="true"></div>
+
+    <div class="login-shell">
+      <div class="login-left">
+        <div class="login-brand">
+          <div class="login-logo">
+            <img src="assets/images/logo-esdm.jpg" alt="Logo Kementerian ESDM">
+          </div>
+          <div>
+            <b>SIPANTAU RPT</b>
+            <span>Itjen Kementerian ESDM</span>
+          </div>
+        </div>
+
+        <div class="login-hero">
+          <h2>Monitoring Rencana<br>Pengawasan Tahunan</h2>
+          <p>Sektor energi dan sumber daya mineral, Inspektorat I sampai V.</p>
+
+          <div class="login-illus-card" aria-hidden="true">
+            <svg viewBox="0 0 640 210" fill="none" xmlns="http://www.w3.org/2000/svg" class="login-svg">
+              <!-- Garis dasar timeline -->
+              <line x1="20" y1="184" x2="620" y2="184" stroke="#fff5e6" stroke-opacity="0.88" stroke-width="2" />
+              <!-- 1. Turbin Angin & Panel Surya -->
+              <g stroke="#fff5e6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="78" y1="184" x2="78" y2="96" />
+                <line x1="78" y1="96" x2="78" y2="34" />
+                <line x1="78" y1="96" x2="30" y2="124" />
+                <line x1="78" y1="96" x2="124" y2="120" />
+                <circle cx="78" cy="96" r="4" fill="#b75e35" stroke="#fff5e6" stroke-width="2" />
+                <!-- Panel surya -->
+                <polygon points="104,158 158,158 148,184 94,184" />
+                <line x1="122" y1="158" x2="112" y2="184" />
+                <line x1="140" y1="158" x2="130" y2="184" />
+                <line x1="99" y1="171" x2="153" y2="171" />
+              </g>
+              <!-- 2. Menara Transmisi SUTET -->
+              <g stroke="#fff5e6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="226" y1="184" x2="246" y2="34" />
+                <line x1="286" y1="184" x2="266" y2="34" />
+                <line x1="234" y1="128" x2="278" y2="128" />
+                <line x1="238" y1="96" x2="274" y2="96" />
+                <line x1="216" y1="68" x2="296" y2="68" />
+                <line x1="224" y1="44" x2="288" y2="44" />
+                <line x1="234" y1="128" x2="276" y2="158" />
+                <line x1="278" y1="128" x2="236" y2="158" />
+                <line x1="238" y1="96" x2="272" y2="68" />
+                <line x1="274" y1="96" x2="240" y2="68" />
+                <line x1="243" y1="54" x2="269" y2="54" />
+              </g>
+              <!-- 3. Rig / Obor Gas Bumi -->
+              <g stroke="#fff5e6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="398" y1="184" x2="418" y2="64" />
+                <line x1="438" y1="184" x2="418" y2="64" />
+                <line x1="404" y1="150" x2="432" y2="150" />
+                <line x1="408" y1="124" x2="428" y2="124" />
+                <line x1="412" y1="98" x2="424" y2="98" />
+                <line x1="404" y1="150" x2="428" y2="124" />
+                <line x1="432" y1="150" x2="408" y2="124" />
+                <line x1="408" y1="124" x2="424" y2="98" />
+                <line x1="428" y1="124" x2="412" y2="98" />
+                <!-- Api emas -->
+                <path d="M418 62 C407 52 409 36 418 24 C427 36 429 52 418 62 Z" stroke="#fbbf24" stroke-width="2.3" fill="rgba(251,191,36,0.22)" />
+              </g>
+              <!-- 4. Pegunungan Mineral & Batubara -->
+              <g stroke="#fff5e6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="484,184 536,88 588,184" />
+                <polyline points="522,114 536,124 548,112" />
+                <polygon points="546,184 576,124 612,184" fill="rgba(163,83,46,0.45)" />
+                <line x1="564" y1="146" x2="576" y2="154" />
+                <line x1="576" y1="154" x2="588" y2="145" />
+              </g>
+              <!-- 4 titik emas di garis dasar -->
+              <circle cx="96" cy="184" r="6" fill="#f5b942" />
+              <circle cx="256" cy="184" r="6" fill="#f5b942" />
+              <circle cx="418" cy="184" r="6" fill="#f5b942" />
+              <circle cx="552" cy="184" r="6" fill="#f5b942" />
+            </svg>
+            <div class="login-stages">
+              <div><b>Rencana</b><span>Kegiatan RPT</span></div>
+              <div><b>Surat Perintah</b><span>Penugasan tim</span></div>
+              <div><b>Realisasi</b><span>Anggaran</span></div>
+              <div><b>LHP</b><span>Laporan hasil</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-right">
+        <form id="loginForm" class="login-card" novalidate>
+          <h1>Masuk</h1>
+          <p class="login-sub">Gunakan akun yang diberikan admin.</p>
+
+          <div class="login-field">
+            <label for="loginNip">NIP</label>
+            <input type="text" id="loginNip" name="nip" inputmode="numeric" autocomplete="username" placeholder="Masukkan NIP" required>
+          </div>
+
+          <div class="login-field">
+            <label for="loginPass">Password</label>
+            <div class="login-pass-wrap">
+              <input type="password" id="loginPass" name="password" autocomplete="current-password" placeholder="Masukkan password" required>
+              <button type="button" class="login-toggle-pass" id="togglePass" aria-label="Tampilkan password">Tampilkan</button>
+            </div>
+          </div>
+
+          <div id="loginErr" class="login-err" role="alert" hidden></div>
+
+          <button type="submit" class="login-submit" id="loginSubmit">Masuk</button>
+
+          <p class="login-note">Lupa password? Hubungi admin. Jangan bagikan password kepada siapa pun.</p>
+        </form>
+      </div>
+    </div>
+
+    <footer class="login-copy">&copy; 2026 Inspektorat Jenderal Kementerian ESDM</footer>
+  </section>
+
   <div id="app">
     <aside id="sb" aria-label="Navigasi utama">
       <div class="brand">
@@ -77,6 +197,10 @@
             <i class="bi bi-download"></i>
             <span>Unduh Excel</span>
           </button>
+
+          <button type="button" class="icon-btn logout-btn" id="logoutBtn" title="Keluar dari sistem" aria-label="Keluar dari sistem" hidden>
+            <i class="bi bi-box-arrow-right"></i>
+          </button>
         </div>
       </header>
 
@@ -89,6 +213,14 @@
   </div>
 
   <dialog id="dlg"></dialog>
+  <div id="authOverlay" class="auth-overlay" hidden role="status" aria-live="assertive">
+    <div class="auth-card">
+      <div class="auth-icon" id="authIcon" aria-hidden="true"></div>
+      <h3 id="authTitle"></h3>
+      <p id="authSub"></p>
+      <div class="auth-bar"><i id="authBarFill"></i></div>
+    </div>
+  </div>
   <div id="toastStack" aria-live="polite"></div>
 
   <script src="assets/vendor/chart.umd.js"></script>

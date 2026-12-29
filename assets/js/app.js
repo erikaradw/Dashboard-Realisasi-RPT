@@ -214,8 +214,28 @@
   YEARS.forEach(rebuildYearData);
 
   const CFG = window.RPT_CONFIG || {};
-  const isAdmin = CFG.admin !== false;
-  document.body.classList.toggle('pegawai', !isAdmin);
+  const AUTH_KEY = 'rpt.auth.v1';
+  const AUTH_ON = CFG.auth === true && (CFG.allowAnyNip === true || (Array.isArray(CFG.accounts) && CFG.accounts.length > 0));
+  const loadSession = () => {
+    try {
+      const raw = sessionStorage.getItem(AUTH_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  };
+  const saveSession = u => {
+    try {
+      if (u) sessionStorage.setItem(AUTH_KEY, JSON.stringify(u));
+      else sessionStorage.removeItem(AUTH_KEY);
+    } catch (e) {}
+  };
+  let CUR_USER = AUTH_ON ? loadSession() : null;
+  let isAdmin = AUTH_ON ? Boolean(CUR_USER && CUR_USER.role === 'admin') : (CFG.admin !== false);
+  const applyRoleClass = () => {
+    document.body.classList.toggle('pegawai', !isAdmin);
+    const lb = $('#logoutBtn');
+    if (lb) lb.hidden = !AUTH_ON;
+  };
+  applyRoleClass();
 
   /* State UI */
   const oldUI = ld('rpt27.ui.v3', {});
@@ -696,7 +716,7 @@
   /* ---------- Filter & Ekspor Word Murni Template RPT (PPT / Canva) ---------- */
   function getTemplateList(cut) {
     const yr = curYear();
-    let list = rowsF(cut, yr, S.tplCont);
+    let list = rowsF(cut, yr, true);
     if (S.tplM) list = list.filter(r => r.bs === +S.tplM);
     const q = (S.tplQ || '').toLowerCase().trim();
     if (q) {
@@ -714,99 +734,96 @@
     const list = getTemplateList(cut);
     if (!list.length) return toast('Tidak ada data untuk diunduh', 'exclamation-triangle');
     const nl = s => esc(s || '').replace(/\n/g, '<br>');
-    const groups = [];
-    list.forEach(r => {
-      let g = groups.find(x => x.m === r.bs);
-      if (!g) { g = { m: r.bs, name: MF[r.bs - 1], rows: [] }; groups.push(g); }
-      g.rows.push(r);
-    });
 
-    const thS = 'background:#99cc00;color:#0f172a;font-weight:bold;font-size:8.5pt;text-align:center;vertical-align:middle;border:1pt solid #82ad00;padding:5pt 6pt;';
-    const tdS = 'background:#ffffd6;color:#1e293b;font-size:8.5pt;vertical-align:top;border:1pt solid #cbd5a1;padding:5pt 6pt;';
-    const tdC = tdS + 'text-align:center;';
-    const tdR = tdS + 'text-align:right;white-space:nowrap;';
+    // Lebar eksplisit (cm) untuk A4 Lanskap: 29.7 - 1.2 - 1.2 = 27.3 cm (proporsi untuk font 11pt)
+    const W1 = ['3.1cm', '4.6cm', '4.0cm', '2.6cm', '5.5cm', '4.1cm', '3.4cm'];
+    const W2_SPACER = '2.0cm';
+    const W2 = ['2.9cm', '2.9cm', '2.8cm', '2.2cm', '3.1cm', '3.0cm', '3.6cm', '4.8cm']; // total 25.3cm
 
-    const bodyHtml = groups.map(g => `
-      <table style="width:100%;border-collapse:collapse;margin:10pt 0 0 0;">
-        <tr><td style="background:#ffe033;color:#1e293b;font-weight:bold;font-size:10.5pt;border:1pt solid #d4b800;padding:5pt 8pt;">${esc(g.name)} ${yr}</td></tr>
-      </table>
-      ${g.rows.map(r => `
-        <div style="page-break-inside:avoid;margin:0 0 10pt 0;">
-          <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
-            <colgroup>
-              <col style="width:10%">
-              <col style="width:19%">
-              <col style="width:11%">
-              <col style="width:11%">
-              <col style="width:20%">
-              <col style="width:17%">
-              <col style="width:12%">
-            </colgroup>
-            <thead>
-              <tr>
-                <th style="${thS}">Kode</th>
-                <th style="${thS}">Kegiatan Pengawasan</th>
-                <th style="${thS}">Sekuen Proses Bisnis</th>
-                <th style="${thS}">Sasaran Pengawasan</th>
-                <th style="${thS}">Tujuan</th>
-                <th style="${thS}">Konsideran</th>
-                <th style="${thS}">Klien Pengawasan</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td style="${tdS}font-weight:bold;">${r.kode ? esc(r.kode) : '–'}</td>
-                <td style="${tdS}font-weight:bold;">${nl(r.kegiatan)}</td>
-                <td style="${tdC}">${nl(r.sekuen || '–')}</td>
-                <td style="${tdC}">${nl(r.sasaranAsli || r.sasaran || '–')}</td>
-                <td style="${tdS}">${nl(r.tujuan || '–')}</td>
-                <td style="${tdS}">${nl(r.konsideran || '–')}</td>
-                <td style="${tdC}">${nl(r.klien || '–')}</td>
-              </tr>
-            </tbody>
-          </table>
-          <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
-            <colgroup>
-              <col style="width:10%">
-              <col style="width:10%">
-              <col style="width:12%">
-              <col style="width:10%">
-              <col style="width:12%">
-              <col style="width:12%">
-              <col style="width:13%">
-              <col style="width:21%">
-            </colgroup>
-            <thead>
-              <tr>
-                <th colspan="2" style="${thS}">Anggaran</th>
-                <th rowspan="2" style="${thS}">Timeline</th>
-                <th rowspan="2" style="${thS}">Personel</th>
-                <th rowspan="2" style="${thS}">Jenis Pengawasan</th>
-                <th rowspan="2" style="${thS}">Proses</th>
-                <th rowspan="2" style="${thS}">Level Risiko</th>
-                <th rowspan="2" style="${thS}">Indikator Pengawasan</th>
-              </tr>
-              <tr>
-                <th style="${thS}">PNBP</th>
-                <th style="${thS}">RM</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td style="${tdR}">${r.pnbp ? f0(r.pnbp) : ''}</td>
-                <td style="${tdR}">${r.rm ? f0(r.rm) : ''}</td>
-                <td style="${tdC}">${nl(r.timeline || jd(r))}</td>
-                <td style="${tdC}">${nl(r.personel || (r.tim || []).join(', ') || '–')}</td>
-                <td style="${tdC}">${nl(r.jenisAsli || r.jenis || '–')}</td>
-                <td style="${tdC}">${nl(r.prosesAsli || r.proses || '–')}</td>
-                <td style="${tdC}">${nl(r.levelRisiko || r.risiko || '–')}</td>
-                <td style="${tdS}">${nl(r.indikator || '–')}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      `).join('')}
-    `).join('');
+    const borderW = 'border:1.5pt solid #ffffff;';
+    const thBase = `background:#99cc00;color:#0f172a;font-family:Calibri,Arial,sans-serif;font-weight:bold;font-size:11pt;line-height:1.2;text-align:center;vertical-align:middle;${borderW}padding:6pt 5pt;`;
+    const tdBase = `background:#ffffd6;color:#1e293b;font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.3;vertical-align:top;${borderW}padding:6pt 6pt;`;
+    const tdC = tdBase + 'text-align:center;';
+    const tdR = tdBase + 'text-align:right;white-space:nowrap;';
+    const monthBar = `background:#ffe033;color:#1e293b;font-family:Calibri,Arial,sans-serif;font-weight:bold;font-size:11.5pt;line-height:1.2;text-align:left;vertical-align:middle;${borderW}padding:4pt 8pt;`;
+    const noBorder = 'border:0;padding:0;margin:0;background:transparent;';
+
+    const cardsHtml = list.map(r => {
+      const monthName = MF[(r.bs || 1) - 1] || '';
+      const kodeTxt = r.kode ? esc(r.kode) : '–';
+      const timTxt = r.personel || (r.tim || []).join(', ') || '–';
+      return `
+        <table cellpadding="0" cellspacing="0" border="0" style="width:27.3cm;border-collapse:collapse;margin:0 0 18pt 0;page-break-inside:avoid;">
+          <tr style="page-break-inside:avoid;mso-yfti-firstrow:yes;mso-yfti-lastrow:yes;">
+            <td style="${noBorder}width:27.3cm;vertical-align:top;">
+              <!-- Tabel 1: Blok Atas (7 kolom, border putih seperti template PPTX) -->
+              <table cellpadding="0" cellspacing="0" border="0" style="width:27.3cm;border-collapse:collapse;table-layout:fixed;mso-table-lspace:0pt;mso-table-rspace:0pt;">
+                <colgroup>${W1.map(w => `<col style="width:${w}">`).join('')}</colgroup>
+                <tr>
+                  <th style="${thBase}width:${W1[0]};">Kode</th>
+                  <th style="${thBase}width:${W1[1]};">Kegiatan Pengawasan</th>
+                  <th style="${thBase}width:${W1[2]};">Sekuen Proses<br>Bisnis</th>
+                  <th style="${thBase}width:${W1[3]};">Sasaran<br>Pengawasan</th>
+                  <th style="${thBase}width:${W1[4]};">Tujuan</th>
+                  <th style="${thBase}width:${W1[5]};">Konsideran</th>
+                  <th style="${thBase}width:${W1[6]};">Klien<br>Pengawasan</th>
+                </tr>
+                <tr>
+                  <td colspan="7" style="${monthBar}width:27.3cm;">${esc(monthName)}</td>
+                </tr>
+                <tr>
+                  <td style="${tdBase}width:${W1[0]};font-weight:bold;white-space:nowrap;">${kodeTxt}</td>
+                  <td style="${tdBase}width:${W1[1]};font-weight:bold;">${nl(r.kegiatan)}</td>
+                  <td style="${tdC}width:${W1[2]};">${nl(r.sekuen || '–')}</td>
+                  <td style="${tdC}width:${W1[3]};">${nl(r.sasaranAsli || r.sasaran || '–')}</td>
+                  <td style="${tdBase}width:${W1[4]};">${nl(r.tujuan || '–')}</td>
+                  <td style="${tdBase}width:${W1[5]};">${nl(r.konsideran || '–')}</td>
+                  <td style="${tdC}width:${W1[6]};">${nl(r.klien || '–')}</td>
+                </tr>
+              </table>
+
+              <!-- Jarak putih bersih antar blok -->
+              <p style="margin:0;padding:0;font-size:7pt;line-height:7pt;">&nbsp;</p>
+
+              <!-- Tabel 2: Blok Bawah (8 kolom, offset elegan ke kanan seperti PPTX) -->
+              <table cellpadding="0" cellspacing="0" border="0" style="width:27.3cm;border-collapse:collapse;table-layout:fixed;">
+                <colgroup><col style="width:${W2_SPACER}"><col style="width:25.3cm"></colgroup>
+                <tr>
+                  <td style="${noBorder}width:${W2_SPACER};">&nbsp;</td>
+                  <td style="${noBorder}width:25.3cm;vertical-align:top;">
+                    <table cellpadding="0" cellspacing="0" border="0" style="width:25.3cm;border-collapse:collapse;table-layout:fixed;mso-table-lspace:0pt;mso-table-rspace:0pt;">
+                      <colgroup>${W2.map(w => `<col style="width:${w}">`).join('')}</colgroup>
+                      <tr>
+                        <th colspan="2" style="${thBase}width:5.8cm;padding:4pt 5pt;">Anggaran</th>
+                        <th rowspan="2" style="${thBase}width:${W2[2]};">Timeline</th>
+                        <th rowspan="2" style="${thBase}width:${W2[3]};">Personel</th>
+                        <th rowspan="2" style="${thBase}width:${W2[4]};">Jenis<br>Pengawasan</th>
+                        <th rowspan="2" style="${thBase}width:${W2[5]};">Proses</th>
+                        <th rowspan="2" style="${thBase}width:${W2[6]};">Level Risiko</th>
+                        <th rowspan="2" style="${thBase}width:${W2[7]};">Indikator<br>Pengawasan</th>
+                      </tr>
+                      <tr>
+                        <th style="${thBase}width:${W2[0]};padding:4pt 5pt;">PNBP</th>
+                        <th style="${thBase}width:${W2[1]};padding:4pt 5pt;">RM</th>
+                      </tr>
+                      <tr>
+                        <td style="${tdR}width:${W2[0]};">${r.pnbp ? f0(r.pnbp) : ''}</td>
+                        <td style="${tdR}width:${W2[1]};">${r.rm ? f0(r.rm) : ''}</td>
+                        <td style="${tdC}width:${W2[2]};">${nl(r.timeline || jd(r))}</td>
+                        <td style="${tdC}width:${W2[3]};">${nl(timTxt)}</td>
+                        <td style="${tdC}width:${W2[4]};">${nl(r.jenisAsli || r.jenis || '–')}</td>
+                        <td style="${tdC}width:${W2[5]};">${nl(r.prosesAsli || r.proses || '–')}</td>
+                        <td style="${tdC}width:${W2[6]};">${nl(r.levelRisiko || r.risiko || '–')}</td>
+                        <td style="${tdC}width:${W2[7]};">${nl(r.indikator || '–')}</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>`;
+    }).join('');
 
     const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office"
       xmlns:w="urn:schemas-microsoft-com:office:word"
@@ -814,24 +831,51 @@
       <head>
         <meta charset="utf-8">
         <title>Template RPT ${yr}</title>
-        <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>90</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->
+        <!--[if gte mso 9]><xml>
+          <w:WordDocument>
+            <w:View>Print</w:View>
+            <w:Zoom>100</w:Zoom>
+            <w:DoNotOptimizeForBrowser/>
+          </w:WordDocument>
+        </xml><![endif]-->
         <style>
-          @page Section1 { size: 29.7cm 21.0cm; mso-page-orientation: landscape; margin: 1.0cm 1.0cm 1.0cm 1.0cm; }
+          @page Section1 {
+            size: 29.7cm 21.0cm;
+            mso-page-orientation: landscape;
+            margin: 1.0cm 1.2cm 1.2cm 1.2cm;
+            mso-header-margin: 0.4cm;
+            mso-footer-margin: 0.5cm;
+            mso-footer: f1;
+          }
           div.Section1 { page: Section1; }
-          body { font-family: Calibri, Arial, sans-serif; color: #1e293b; margin: 0; }
+          body { font-family: Calibri, Arial, sans-serif; color: #1e293b; margin: 0; padding: 0; }
+          p { margin: 0; padding: 0; }
           table { border-collapse: collapse; }
+          tr { mso-height-rule: at-least; page-break-inside: avoid; }
+          div.footer { mso-element: footer; id: f1; }
+          p.MsoFooter { margin: 0; font-family: Calibri, Arial, sans-serif; font-size: 8pt; color: #64748b; text-align: right; }
         </style>
       </head>
       <body>
         <div class="Section1">
-          <table style="width:100%;border-collapse:collapse;margin-bottom:8pt;">
+          <!-- Banner judul gaya template resmi (bersih tanpa meta/realisasi) -->
+          <table cellpadding="0" cellspacing="0" border="0" style="width:27.3cm;border-collapse:collapse;margin:0 0 14pt 0;">
             <tr>
-              <td style="background:#4c8c7c;color:#ffffff;font-weight:bold;font-size:13pt;padding:9pt 12pt;border-bottom:3pt solid #35665a;">
-                RENCANA PENGAWASAN TAHUNAN ${yr} — INSPEKTORAT JENDERAL KESDM
+              <td style="background:#4c8c7c;color:#ffffff;font-family:Calibri,Arial,sans-serif;font-weight:bold;font-size:14pt;letter-spacing:0.5pt;padding:8pt 14pt;border:0;border-bottom:3pt solid #35665a;">
+                RENCANA PENGAWASAN TAHUNAN ${yr}
               </td>
             </tr>
           </table>
-          ${bodyHtml}
+
+          ${cardsHtml}
+
+          <!-- Footer nomor halaman otomatis di MS Word -->
+          <div style="mso-element:footer;" id="f1">
+            <p class="MsoFooter">
+              Halaman <!--[if supportFields]><span style="mso-element:field-begin"></span>PAGE<span style="mso-element:field-separator"></span><![endif]-->1<!--[if supportFields]><span style="mso-element:field-end"></span><![endif]-->
+              dari <!--[if supportFields]><span style="mso-element:field-begin"></span>NUMPAGES<span style="mso-element:field-separator"></span><![endif]-->1<!--[if supportFields]><span style="mso-element:field-end"></span><![endif]-->
+            </p>
+          </div>
         </div>
       </body>
     </html>`;
@@ -973,10 +1017,6 @@
             <option value="">Semua Bulan</option>
             ${MF.map((m, i) => `<option value="${i + 1}" ${+S.tplM === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}
           </select>
-          <label class="check-row" style="font-size:12.5px">
-            <input type="checkbox" id="tplCont" ${S.tplCont ? 'checked' : ''}>
-            Tampilkan baris lanjutan
-          </label>
           <span class="sp"></span>
           <span class="muted" style="font-size:12px;font-weight:700">${list.length} entri</span>
         </div>
@@ -1001,7 +1041,6 @@
           $$('[data-rtab]').forEach(b => b.onclick = () => { S.realTab = b.dataset.rtab; S.page = 1; saveUI(); render(); });
           $$('[data-dbe]').forEach(b => b.onclick = () => editDB(b.dataset.dbe));
           const tm = $('#tplM'); if (tm) tm.onchange = () => { S.tplM = tm.value; S.page = 1; render(); };
-          const tc = $('#tplCont'); if (tc) tc.onchange = () => { S.tplCont = tc.checked; S.page = 1; render(); };
           const ta = $('#tplAllBtn'); if (ta) ta.onclick = () => { S.tplAll = true; S.page = 1; render(); };
           const tl = $('#tplLess'); if (tl) tl.onclick = () => { S.tplAll = false; S.page = 1; render(); };
           const tq = $('#tplQ');
@@ -2567,7 +2606,145 @@
   $('#scrim').onclick = closeSidebar;
   $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') e.target.close(); });
 
-  syncSidebar();
   $('#dlTop').onclick = () => exportExcel();
-  render();
+
+  /* ---------- Login, Logout & Animasi Transisi (SIPANTAU RPT) ---------- */
+  let authBusy = false;
+  function showAuthAnim(type, title, sub, onDone) {
+    const ov = $('#authOverlay');
+    if (!ov) { if (onDone) onDone(); return; }
+    if (authBusy) return;
+    authBusy = true;
+
+    const ic = $('#authIcon');
+    const ti = $('#authTitle');
+    const su = $('#authSub');
+    if (ti) ti.textContent = title;
+    if (su) su.textContent = sub;
+    if (ic) {
+      ic.innerHTML = type === 'success'
+        ? `<svg class="auth-check-svg" viewBox="0 0 36 36"><path class="auth-check-path" d="M8 18.5 L15 25.5 L28 11.5"/></svg>`
+        : `<i class="bi bi-box-arrow-right"></i>`;
+    }
+
+    ov.className = `auth-overlay ${type}`;
+    ov.hidden = false;
+    void ov.offsetWidth;
+    ov.classList.add('show');
+
+    setTimeout(() => {
+      if (onDone) onDone();
+      ov.classList.add('out');
+      setTimeout(() => {
+        ov.hidden = true;
+        ov.className = 'auth-overlay';
+        authBusy = false;
+      }, 240);
+    }, 1100);
+  }
+
+  function showLogin() {
+    document.body.classList.add('locked');
+    const nip = $('#loginNip'), pw = $('#loginPass'), er = $('#loginErr');
+    if (pw) { pw.value = ''; pw.type = 'password'; }
+    const tp = $('#togglePass'); if (tp) tp.textContent = 'Tampilkan';
+    if (er) { er.hidden = true; er.textContent = ''; }
+    if (nip) setTimeout(() => { try { nip.focus(); } catch (e) {} }, 80);
+  }
+
+  function enterDashboard(user, silent) {
+    CUR_USER = user;
+    isAdmin = AUTH_ON ? Boolean(user && user.role === 'admin') : (CFG.admin !== false);
+    applyRoleClass();
+    document.body.classList.remove('locked');
+    syncSidebar();
+    render();
+    refreshChartsAfterTransition();
+    if (!silent && user) toast(`Selamat datang, ${user.name || user.nip}`, 'person-check-fill');
+  }
+
+  function initAuth() {
+    const form = $('#loginForm');
+    const tp = $('#togglePass');
+    const pw = $('#loginPass');
+    const nipEl = $('#loginNip');
+    const er = $('#loginErr');
+    const lb = $('#logoutBtn');
+
+    if (tp && pw) {
+      tp.onclick = () => {
+        const show = pw.type === 'password';
+        pw.type = show ? 'text' : 'password';
+        tp.textContent = show ? 'Sembunyikan' : 'Tampilkan';
+        tp.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+        pw.focus();
+      };
+    }
+
+    if (lb) {
+      lb.onclick = () => {
+        if (authBusy) return;
+        const name = CUR_USER ? (CUR_USER.name || CUR_USER.nip) : '';
+        showAuthAnim(
+          'logout',
+          'Anda berhasil keluar',
+          name ? `Sampai jumpa, ${name}. Mengalihkan ke halaman masuk…` : 'Sampai jumpa kembali di SIPANTAU RPT…',
+          () => {
+            saveSession(null);
+            CUR_USER = null;
+            Object.values(CH).forEach(c => { try { c.destroy(); } catch (e) {} });
+            CH = {};
+            showLogin();
+          }
+        );
+      };
+    }
+
+    const showErr = msg => {
+      if (er) { er.textContent = msg; er.hidden = false; }
+      if (form) {
+        form.classList.remove('shake');
+        void form.offsetWidth;
+        form.classList.add('shake');
+      }
+    };
+
+    if (form) {
+      form.onsubmit = e => {
+        e.preventDefault();
+        if (authBusy) return;
+        const nip = String((nipEl && nipEl.value) || '').replace(/\s+/g, '');
+        const pass = String((pw && pw.value) || '');
+        if (!nip || !pass) return showErr('NIP dan password wajib diisi.');
+        const acc = (CFG.accounts || []).find(a => String(a.nip || '').replace(/\s+/g, '') === nip && String(a.password || '') === pass);
+        let user = null;
+        if (acc) {
+          user = { nip: acc.nip, name: acc.name || acc.nip, role: acc.role || 'admin' };
+        } else if (CFG.allowAnyNip && pass === String(CFG.defaultPassword || 'password')) {
+          user = { nip, name: 'NIP ' + nip, role: 'admin' };
+        }
+        if (!user) return showErr('NIP atau password tidak sesuai.');
+        saveSession(user);
+        if (er) er.hidden = true;
+        showAuthAnim(
+          'success',
+          'Selamat, Anda berhasil login!',
+          `Selamat datang, ${user.name || user.nip}. Membuka dashboard…`,
+          () => enterDashboard(user, true)
+        );
+      };
+    }
+
+    if (!AUTH_ON) {
+      document.body.classList.remove('locked');
+      syncSidebar();
+      render();
+      return;
+    }
+
+    if (CUR_USER) enterDashboard(CUR_USER, true);
+    else showLogin();
+  }
+
+  initAuth();
 })();
